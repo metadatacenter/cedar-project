@@ -236,6 +236,14 @@ jobs:
         working-directory: cedar-parent
         run: ./mvnw --batch-mode --no-transfer-progress install -N
 
+      - name: Enforce NullAway null-safety on cedar-model-validation-library
+        working-directory: cedar-project
+        run: >
+          ./mvnw --batch-mode --no-transfer-progress --update-snapshots
+          -Plibraries -pl ../cedar-model-validation-library -am -Pnullaway
+          -Djacoco.skip=true compile
+          --settings .m2/nexus-settings.xml
+
       - name: Compile full Java reactor with -Perror-prone
         working-directory: cedar-project
         run: >
