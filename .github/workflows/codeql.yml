@@ -1,0 +1,230 @@
+name: CodeQL (Java Estate)
+
+on:
+  # Weekly full-estate compiled Java analysis across cedar-libraries, cedar-microservice-libraries,
+  # all eleven microservices, and the backend tools in one cached Maven build — giving cross-library
+  # taint/dataflow precision without multiplying Nexus traffic across twenty separate workflows.
+  # GitHub runs schedules from the default branch (main), so the checkout below targets develop
+  # explicitly on scheduled runs, matching ci.yml.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  push:
+    branches:
+      - develop
+    paths:
+      - ".github/workflows/codeql.yml"
+      - "pom.xml"
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: CodeQL Java (full reactor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BMIR_NEXUS_USERNAME: ${{ secrets.BMIR_NEXUS_USERNAME }}
+      BMIR_NEXUS_PASSWORD: ${{ secrets.BMIR_NEXUS_PASSWORD }}
+
+    steps:
+      - name: Check out cedar-project
+        uses: actions/checkout@v7
+        with:
+          path: cedar-project
+          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+
+      # Check out cedar-libraries and its five component repositories so -Plibraries compiles the
+      # entire Java estate together inside one CodeQL database.
+      - name: Check out cedar-libraries
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-libraries
+          ref: develop
+          path: cedar-libraries
+
+      - name: Check out cedar-model-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-model-library
+          ref: develop
+          path: cedar-model-library
+
+      - name: Check out cedar-core-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-core-library
+          ref: develop
+          path: cedar-core-library
+
+      - name: Check out cedar-config-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-config-library
+          ref: develop
+          path: cedar-config-library
+
+      - name: Check out cedar-model-validation-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-model-validation-library
+          ref: develop
+          path: cedar-model-validation-library
+
+      - name: Check out cedar-artifact-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-artifact-library
+          ref: develop
+          path: cedar-artifact-library
+
+      - name: Check out cedar-microservice-libraries
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-microservice-libraries
+          ref: develop
+          path: cedar-microservice-libraries
+
+      - name: Check out cedar-admin-tool
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-admin-tool
+          ref: develop
+          path: cedar-admin-tool
+
+      - name: Check out cedar-artifact-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-artifact-server
+          ref: develop
+          path: cedar-artifact-server
+
+      - name: Check out cedar-repo-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-repo-server
+          ref: develop
+          path: cedar-repo-server
+
+      - name: Check out cedar-terminology-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-terminology-server
+          ref: develop
+          path: cedar-terminology-server
+
+      - name: Check out cedar-user-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-user-server
+          ref: develop
+          path: cedar-user-server
+
+      - name: Check out cedar-resource-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-resource-server
+          ref: develop
+          path: cedar-resource-server
+
+      - name: Check out cedar-group-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-group-server
+          ref: develop
+          path: cedar-group-server
+
+      - name: Check out cedar-messaging-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-messaging-server
+          ref: develop
+          path: cedar-messaging-server
+
+      - name: Check out cedar-keycloak-event-listener
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-keycloak-event-listener
+          ref: develop
+          path: cedar-keycloak-event-listener
+
+      - name: Check out cedar-worker-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-worker-server
+          ref: develop
+          path: cedar-worker-server
+
+      - name: Check out cedar-openview-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-openview-server
+          ref: develop
+          path: cedar-openview-server
+
+      - name: Check out cedar-monitor-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-monitor-server
+          ref: develop
+          path: cedar-monitor-server
+
+      - name: Check out cedar-bridge-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-bridge-server
+          ref: develop
+          path: cedar-bridge-server
+
+      - name: Check out cedar-cadsr-tools
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-cadsr-tools
+          ref: develop
+          path: cedar-cadsr-tools
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Restore the Maven repository
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-codeql-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-codeql-${{ runner.os }}-
+            maven-${{ runner.os }}-
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: manual
+          queries: security-extended
+
+      # Compile production sources across all 22 Java repositories (libraries + servers) so CodeQL
+      # traces dataflow across library boundaries into Neo4j, MariaDB, MongoDB, OpenSearch, and HTTP
+      # relays. Tests are skipped here because this job is strictly static compilation analysis.
+      - name: Compile full Java reactor for CodeQL
+        working-directory: cedar-project
+        run: >
+          ./mvnw --batch-mode --no-transfer-progress --update-snapshots
+          -Plibraries -Djacoco.skip=true compile
+          --settings .m2/nexus-settings.xml
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:java-kotlin"
