@@ -236,12 +236,15 @@ jobs:
         working-directory: cedar-parent
         run: ./mvnw --batch-mode --no-transfer-progress install -N
 
-      # Each library lists the packages NullAway checks in its nullaway.annotated.packages property.
-      - name: Enforce NullAway null-safety on the validation and artifact libraries
+      # Each repository lists the packages NullAway checks in its nullaway.annotated.packages property.
+      # The terminology server's application and ingest modules bring in its other modules.
+      - name: Enforce NullAway null-safety on the validation and artifact libraries and the terminology server
         working-directory: cedar-project
         run: >
           ./mvnw --batch-mode --no-transfer-progress --update-snapshots
-          -Plibraries -pl ../cedar-model-validation-library,../cedar-artifact-library -am -Pnullaway
+          -Plibraries
+          -pl ../cedar-model-validation-library,../cedar-artifact-library,../cedar-terminology-server/cedar-terminology-server-application,../cedar-terminology-server/cedar-terminology-server-ingest
+          -am -Pnullaway
           -Djacoco.skip=true compile
           --settings .m2/nexus-settings.xml
 
