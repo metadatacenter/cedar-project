@@ -1,0 +1,342 @@
+name: Error Prone (Java Estate)
+
+on:
+  # Weekly full-estate Error Prone static analysis across cedar-parent, cedar-libraries,
+  # cedar-microservice-libraries, all eleven microservices, and backend tools.
+  # GitHub runs schedules from the default branch (main), so checkouts target develop explicitly.
+  schedule:
+    - cron: "43 6 * * 1"
+  workflow_dispatch:
+  push:
+    branches:
+      - develop
+    paths:
+      - ".github/workflows/error-prone.yml"
+      - "pom.xml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: error-prone-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Error Prone (full Java reactor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BMIR_NEXUS_USERNAME: ${{ secrets.BMIR_NEXUS_USERNAME }}
+      BMIR_NEXUS_PASSWORD: ${{ secrets.BMIR_NEXUS_PASSWORD }}
+
+    steps:
+      - name: Check out cedar-parent
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-parent
+          ref: develop
+          path: cedar-parent
+          persist-credentials: false
+
+      - name: Check out cedar-project
+        uses: actions/checkout@v7
+        with:
+          path: cedar-project
+          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+          persist-credentials: false
+
+      - name: Check out cedar-libraries
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-libraries
+          ref: develop
+          path: cedar-libraries
+          persist-credentials: false
+
+      - name: Check out cedar-model-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-model-library
+          ref: develop
+          path: cedar-model-library
+          persist-credentials: false
+
+      - name: Check out cedar-core-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-core-library
+          ref: develop
+          path: cedar-core-library
+          persist-credentials: false
+
+      - name: Check out cedar-config-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-config-library
+          ref: develop
+          path: cedar-config-library
+          persist-credentials: false
+
+      - name: Check out cedar-model-validation-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-model-validation-library
+          ref: develop
+          path: cedar-model-validation-library
+          persist-credentials: false
+
+      - name: Check out cedar-artifact-library
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-artifact-library
+          ref: develop
+          path: cedar-artifact-library
+          persist-credentials: false
+
+      - name: Check out cedar-microservice-libraries
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-microservice-libraries
+          ref: develop
+          path: cedar-microservice-libraries
+          persist-credentials: false
+
+      - name: Check out cedar-admin-tool
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-admin-tool
+          ref: develop
+          path: cedar-admin-tool
+          persist-credentials: false
+
+      - name: Check out cedar-artifact-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-artifact-server
+          ref: develop
+          path: cedar-artifact-server
+          persist-credentials: false
+
+      - name: Check out cedar-repo-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-repo-server
+          ref: develop
+          path: cedar-repo-server
+          persist-credentials: false
+
+      - name: Check out cedar-terminology-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-terminology-server
+          ref: develop
+          path: cedar-terminology-server
+          persist-credentials: false
+
+      - name: Check out cedar-user-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-user-server
+          ref: develop
+          path: cedar-user-server
+          persist-credentials: false
+
+      - name: Check out cedar-resource-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-resource-server
+          ref: develop
+          path: cedar-resource-server
+          persist-credentials: false
+
+      - name: Check out cedar-group-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-group-server
+          ref: develop
+          path: cedar-group-server
+          persist-credentials: false
+
+      - name: Check out cedar-messaging-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-messaging-server
+          ref: develop
+          path: cedar-messaging-server
+          persist-credentials: false
+
+      - name: Check out cedar-keycloak-event-listener
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-keycloak-event-listener
+          ref: develop
+          path: cedar-keycloak-event-listener
+          persist-credentials: false
+
+      - name: Check out cedar-worker-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-worker-server
+          ref: develop
+          path: cedar-worker-server
+          persist-credentials: false
+
+      - name: Check out cedar-openview-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-openview-server
+          ref: develop
+          path: cedar-openview-server
+          persist-credentials: false
+
+      - name: Check out cedar-monitor-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-monitor-server
+          ref: develop
+          path: cedar-monitor-server
+          persist-credentials: false
+
+      - name: Check out cedar-bridge-server
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-bridge-server
+          ref: develop
+          path: cedar-bridge-server
+          persist-credentials: false
+
+      - name: Check out cedar-cadsr-tools
+        uses: actions/checkout@v7
+        with:
+          repository: metadatacenter/cedar-cadsr-tools
+          ref: develop
+          path: cedar-cadsr-tools
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Restore the Maven repository
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-error-prone-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-error-prone-${{ runner.os }}-
+            maven-codeql-${{ runner.os }}-
+            maven-${{ runner.os }}-
+
+      - name: Install cedar-parent locally
+        working-directory: cedar-parent
+        run: ./mvnw --batch-mode --no-transfer-progress install -N
+
+      - name: Enforce NullAway null-safety on cedar-model-validation-library
+        working-directory: cedar-project
+        run: >
+          ./mvnw --batch-mode --no-transfer-progress --update-snapshots
+          -Plibraries -pl ../cedar-model-validation-library -am -Pnullaway
+          -Djacoco.skip=true compile
+          --settings .m2/nexus-settings.xml
+
+      - name: Compile full Java reactor with -Perror-prone
+        working-directory: cedar-project
+        run: >
+          ./mvnw --batch-mode --no-transfer-progress --update-snapshots
+          -Plibraries -Perror-prone -Djacoco.skip=true compile
+          --settings .m2/nexus-settings.xml
+          > ../error-prone.log 2>&1
+
+      - name: Summarize Error Prone warnings and gate high-severity bug classes
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from collections import Counter
+          import os
+          from pathlib import Path
+          import re
+          import sys
+
+          log_path = Path("error-prone.log")
+          if not log_path.is_file():
+              print("error-prone.log not produced", file=sys.stderr)
+              sys.exit(1)
+
+          text = log_path.read_text(encoding="utf-8", errors="replace")
+          pattern = re.compile(r"\[WARNING\]\s+(/[^:\s]+\.java:\[\d+,\d+\])\s+\[([A-Za-z0-9_]+)\]\s+(.*)")
+          counts = Counter()
+          blocking_hits = []
+          BLOCKING_CHECKS = {
+              "BoxedPrimitiveEquality",
+              "FutureReturnValueIgnored",
+              "DefaultCharset",
+              "StringCharset",
+              "HidingField",
+              "NonAtomicVolatileUpdate",
+              "ArrayEquals",
+              "EqualsIncompatibleType",
+              "CollectionIncompatibleType",
+              "CollectionUndefinedEquality",
+              "ImpossibleNullComparison",
+              "MissingCasesInEnumSwitch",
+              "ReturnValueIgnored",
+              "EmptyCatch",
+              "SelfAssignment",
+              "SelfEquals",
+              "InfiniteRecursion",
+              "LockOnBoxedPrimitive",
+              "DoubleCheckedLocking",
+              "DeadException",
+          }
+
+          for match in pattern.finditer(text):
+              loc, check, msg = match.groups()
+              counts[check] += 1
+              if check in BLOCKING_CHECKS:
+                  blocking_hits.append((check, loc, msg))
+
+          summary_lines = [
+              "## Error Prone Java Estate Summary",
+              "",
+              f"- Total Error Prone warnings: **{sum(counts.values())}**",
+              f"- Distinct check categories: **{len(counts)}**",
+              f"- Blocking high-severity bug hits: **{len(blocking_hits)}**",
+              "",
+          ]
+          if blocking_hits:
+              summary_lines.append("### Blocking findings")
+              summary_lines.append("")
+              for check, loc, msg in blocking_hits[:50]:
+                  summary_lines.append(f"- `[{check}]` `{loc}` — {msg}")
+              summary_lines.append("")
+          if counts:
+              summary_lines.append("| Check | Count |")
+              summary_lines.append("| --- | ---: |")
+              for check, count in counts.most_common(30):
+                  summary_lines.append(f"| `{check}` | {count} |")
+
+          summary_text = "\n".join(summary_lines) + "\n"
+          print(summary_text)
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with open(step_summary, "a", encoding="utf-8") as fh:
+                  fh.write(summary_text)
+
+          if blocking_hits:
+              print(f"Failing due to {len(blocking_hits)} blocking Error Prone bug finding(s).", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Upload Error Prone log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: error-prone-reactor-log
+          path: error-prone.log
+          if-no-files-found: warn
+          retention-days: 30
