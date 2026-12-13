@@ -1,18 +1,18 @@
 name: Error Prone (Java Estate)
 
 on:
-  # Weekly full-estate Error Prone static analysis across cedar-parent, cedar-libraries,
+  # Full-estate Error Prone and NullAway analysis across cedar-parent, cedar-libraries,
   # cedar-microservice-libraries, all eleven microservices, and backend tools.
+  # A push to a sibling repository does not run this workflow. cedarcli check ci treats it as a
+  # cross-repository contract: it requires a green run at the cedar-project develop head that
+  # started after every sibling head below was pushed, and --dispatch-stale-contracts starts one.
   # GitHub runs schedules from the default branch (main), so checkouts target develop explicitly.
   schedule:
-    - cron: "43 6 * * 1"
+    - cron: "43 6 * * *"
   workflow_dispatch:
   push:
     branches:
       - develop
-    paths:
-      - ".github/workflows/error-prone.yml"
-      - "pom.xml"
 
 permissions:
   contents: read
