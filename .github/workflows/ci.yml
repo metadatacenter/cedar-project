@@ -161,9 +161,9 @@ jobs:
           ref: develop
           path: cedar-cadsr-tools
 
-      # The embedded MongoDB is the 5.0 line the deployment runs, and its only Linux
-      # build links against OpenSSL 1.1, which Ubuntu 24.04 no longer ships. Without
-      # libcrypto.so.1.1 mongod cannot start and the artifact server's resource tests all error out.
+      # Embedded MongoDB comes from the Flapdoodle package and selector checked by
+      # cedarcli check infrastructure. Keep this legacy Linux compatibility step
+      # until the suites pass on a clean runner without it.
       # Fetched over HTTPS and checked against a pinned digest before dpkg sees it: this step
       # installs a system library into the job, and the filenames are version-pinned, so their
       # content is immutable and a mismatch means the archive is not serving what we expect.
