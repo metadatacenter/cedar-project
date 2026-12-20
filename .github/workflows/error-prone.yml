@@ -250,11 +250,13 @@ jobs:
           -Djacoco.skip=true compile
           --settings .m2/nexus-settings.xml
 
+      # NullAway disables the other checks. Clean its class files so Maven invokes
+      # javac again for every module with the Error Prone checks enabled.
       - name: Compile full Java reactor with -Perror-prone
         working-directory: cedar-project
         run: >
           ./mvnw --batch-mode --no-transfer-progress --update-snapshots
-          -Plibraries -Perror-prone -Djacoco.skip=true compile
+          -Plibraries -Perror-prone -Djacoco.skip=true clean compile
           --settings .m2/nexus-settings.xml
           > ../error-prone.log 2>&1
 
