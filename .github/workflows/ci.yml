@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   test:
-    name: Maven tests (Java 17)
+    name: Maven tests (Java 21)
     runs-on: ubuntu-latest
     # The full backend builds nineteen component repositories in one reactor, so
     # the ceiling is well above the twenty minutes a single component needs.
@@ -161,11 +161,11 @@ jobs:
           ref: develop
           path: cedar-cadsr-tools
 
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       # setup-java's Maven cache restores only an exact match on the POMs, so a version bump, which
       # every release makes twice, started the build from an empty repository. Falling back to the
