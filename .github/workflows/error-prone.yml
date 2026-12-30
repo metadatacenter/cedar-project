@@ -206,14 +206,6 @@ jobs:
           path: cedar-bridge-server
           persist-credentials: false
 
-      - name: Check out cedar-cadsr-tools
-        uses: actions/checkout@v7
-        with:
-          repository: metadatacenter/cedar-cadsr-tools
-          ref: develop
-          path: cedar-cadsr-tools
-          persist-credentials: false
-
       - name: Set up Java 21
         uses: actions/setup-java@v6
         with:

@@ -33,7 +33,7 @@ jobs:
   test:
     name: Maven tests (Java 21)
     runs-on: ubuntu-latest
-    # The full backend builds nineteen component repositories in one reactor, so
+    # The full backend builds fourteen component repositories in one reactor, so
     # the ceiling is well above the twenty minutes a single component needs.
     timeout-minutes: 45
     env:
@@ -41,8 +41,8 @@ jobs:
       BMIR_NEXUS_PASSWORD: ${{ secrets.BMIR_NEXUS_PASSWORD }}
       CEDAR_HOME: /tmp/cedar
       # Tests configure CEDAR from cedar-test-support-library's baseline, which ignores the process
-      # environment. These three entries are all CI still reads from it. cedar-cadsr-tools'
-      # logback.xml writes its log files under CEDAR_HOME, and the OpenSearch suites that
+      # environment. These three entries are all CI still sets. The logging
+      # configuration places log files under CEDAR_HOME, and the OpenSearch suites that
       # -Popensearch-it runs take the cluster's address from the two entries below.
       CEDAR_OPENSEARCH_HOST: 127.0.0.1
       CEDAR_OPENSEARCH_REST_PORT: "9200"
@@ -153,13 +153,6 @@ jobs:
           repository: metadatacenter/cedar-bridge-server
           ref: develop
           path: cedar-bridge-server
-
-      - name: Check out cedar-cadsr-tools
-        uses: actions/checkout@v7
-        with:
-          repository: metadatacenter/cedar-cadsr-tools
-          ref: develop
-          path: cedar-cadsr-tools
 
       - name: Set up Java 21
         uses: actions/setup-java@v6
