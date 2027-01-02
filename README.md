@@ -13,13 +13,14 @@ Developer-focused documentation is in the
 which covers the architecture, bringing the stack up, building, and testing.
 
 Before [building CEDAR](https://metadatacenter.readthedocs.io/en/latest/install-developer/building-the-code/),
-note that Maven must first be executed on the POM in the [CEDAR parent repository](https://github.com/metadatacenter/cedar-parent)
-to generate appropriate configuration information and version dependencies for the build.
+note that Maven requires Java 21 and must first be executed on the POM in the
+[CEDAR parent repository](https://github.com/metadatacenter/cedar-parent)
+to generate appropriate configuration information and version dependencies for the build. From a
+configured CEDAR workspace, `cedarcli build java` runs the full Java build in dependency order.
 
 Notes for CEDAR releases can be found in the Release section of this repo.
 
-
-#### Questions
+## Questions
 
 If you have questions about this repository, please subscribe to the
 [CEDAR Developer Support mailing list](https://mailman.stanford.edu/mailman/listinfo/cedar-developers).
